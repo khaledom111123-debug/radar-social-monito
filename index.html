@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#090d19"><title>أرشيف المنشورات</title>
+<style>
+:root{--bg:#080d19;--card:#121b2d;--line:#27344b;--txt:#f4f7ff;--muted:#9aa9c1;--a:#7777ff;--green:#12b886}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#20204c 0,transparent 38%),var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif;line-height:1.65;padding:14px}.wrap{max-width:760px;margin:auto}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:0 0 13px;box-shadow:0 10px 28px #0005}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 9px}.muted{color:var(--muted);font-size:12px}textarea,input,select{width:100%;background:#0b1323;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--txt);font:inherit;margin:5px 0 10px}textarea{min-height:120px;resize:vertical}button{border:0;border-radius:11px;padding:11px 14px;font:700 14px Tahoma;cursor:pointer;background:#343b77;color:white;margin:3px}.primary{background:linear-gradient(120deg,#555de0,#8854d8)}.green{background:#087e61}.ghost{background:#253149}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.status{padding:10px;border-radius:10px;background:#0b1323;color:#b9c8e0;font-size:13px;white-space:pre-wrap}.post{border:1px solid var(--line);background:#0d1627;border-radius:12px;padding:12px;margin:10px 0;break-inside:avoid}.posthead{display:flex;justify-content:space-between;gap:8px;color:#b6c4ff;font-size:12px}.post p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}.empty{text-align:center;color:var(--muted);padding:24px}.hide{display:none}@media print{body{background:white;color:#111;padding:0}.card,.post{background:white;color:#111;border:1px solid #bbb;box-shadow:none}.muted,.posthead{color:#444}.no-print{display:none!important}.post{width:48%;display:inline-block;vertical-align:top;margin:1%}#results{display:block}}
+</style></head>
+<body><main class="wrap">
+<section class="card"><div class="row"><div><h1>📸 أرشيف المنشورات</h1><div class="muted">جلب المنشورات العامة ومحاولة حل روابط المشاركة</div></div><div style="text-align:left;flex:0 0 auto"><span class="muted">Android 13</span></div></div></section>
+<section class="card no-print"><h2>1. روابط الحسابات</h2><div class="muted">ضع رابط الحساب أو رابط المنشور/المشاركة، رابط واحد في كل سطر. سيحاول التطبيق كشف وجهة الروابط المختصرة.</div><textarea id="urls" placeholder="https://www.facebook.com/...&#10;https://x.com/... "></textarea><div class="row"><button class="ghost" id="save">حفظ الروابط</button><button class="ghost" id="clear">مسح</button></div></section>
+<section class="card no-print"><h2>2. فترة الجلب</h2><div class="row"><select id="hours"><option value="6">آخر 6 ساعات</option><option value="12">آخر 12 ساعة</option><option value="24" selected>آخر 24 ساعة</option></select><button class="primary" id="fetch">بدء الجلب</button></div><div class="muted">يحاول حل روابط المشاركة أولاً ثم جلب الصفحات العامة عبر البروكسيات. لا يستطيع HTML قراءة جلسة تسجيل الدخول داخل تطبيق فيسبوك أو تجاوز تسجيل الدخول.</div><div class="status" id="status">جاهز. أضف الروابط ثم ابدأ الجلب.</div><div class="muted" style="margin-top:8px">للوصول اليدوي إلى الحساب عند الحاجة: افتح الرابط في المتصفح وسجّل الدخول هناك. لا يمكن لصفحة HTML وحدها قراءة صفحة فيسبوك بعد تسجيل الدخول أو تصويرها تلقائياً بسبب عزل المواقع.</div></section>
+
+<section class="card no-print"><h2>المتصفح الداخلي والتصوير</h2>
+<div class="muted">سجّل الدخول يدوياً داخل المتصفح، ثم استخدم بدء الجلب لفتح الحسابات بالتتابع.</div>
+<div class="row">
+<button class="ghost" onclick="if(window.ArchiveAndroid)ArchiveAndroid.openLogin('https://www.facebook.com/')">تسجيل الدخول إلى فيسبوك</button>
+<button class="ghost" onclick="if(window.ArchiveAndroid)ArchiveAndroid.openLogin('https://x.com/')">تسجيل الدخول إلى X</button>
+</div>
+<div class="muted">يعتمد الالتقاط على عناصر المنشورات التي تعرضها صفحات المواقع، وقد تتغير بنيتها.</div></section>
+
+<section class="card"><div class="row"><h2 style="flex:1">3. المنشورات المستخرجة</h2><button class="green no-print" id="txt">تصدير TXT</button><button class="ghost no-print" onclick="window.print()">طباعة / PDF</button></div><div id="results"><div class="empty">لا توجد نتائج بعد.</div></div></section>
+<section class="card no-print"><h2>ملاحظاتك</h2><textarea id="notes" placeholder="اكتب ملاحظاتك هنا..."></textarea><button class="ghost" id="saveNotes">حفظ الملاحظات على هذا الجهاز</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let collected=[];
+function setStatus(s){$('status').textContent=s}
+function getUrls(){return $('urls').value.split(/\n+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x))}
+function cleanUrl(u){try{let x=new URL(u.trim());x.hash='';return x.href}catch(e){return u.trim()}}
+function accountName(u){try{let x=new URL(u),p=x.pathname.split('/').filter(Boolean);if(/facebook\.com$/i.test(x.hostname)&&p[0]==='share')return 'منشور مشاركة';if(/x\.com|twitter\.com/i.test(x.hostname)&&p[0]==='i')return 'منشور X';return decodeURIComponent(p[0]||x.hostname)}catch(e){return u}}
+function proxyUrl(u){return 'https://r.jina.ai/http://' + u.replace(/^https?:\/\//i,'')}
+async function timedFetch(url,ms=18000){let c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{let r=await fetch(url,{signal:c.signal,redirect:'follow'});if(!r.ok)throw Error('HTTP '+r.status);return {text:await r.text(),finalUrl:r.url}}finally{clearTimeout(t)}}
+function finalUrlFromJina(t,fallback){let m=String(t).match(/^Final URL:\s*(https?:\/\/\S+)/im);return m?m[1].replace(/[),.]+$/,''):fallback}
+async function resolveShare(u){
+  // Jina Reader often exposes the destination URL for Facebook /share/ redirects.
+  if(!/facebook\.com\/(share|sharer)\//i.test(u)&&!/t\.co\//i.test(u))return u;
+  try{let r=await timedFetch(proxyUrl(u));let f=finalUrlFromJina(r.text,r.finalUrl||u);return cleanUrl(f)}catch(e){return u}
+}
+function isAccessPage(t){return /(URL Source:|Final URL:.*login|checkpoint\/|login to facebook|log in to facebook|تسجيل الدخول إلى فيسبوك|QRCodeLoginPizza|you must log in|content isn't available|هذه الصفحة غير متاحة)/i.test(t)}
+function parsePosts(raw,url,hours){
+ let txt=String(raw||'').replace(/\r/g,'').replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ');
+ if(isAccessPage(txt))return [];
+ txt=txt.replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,' $1 ').replace(/https?:\/\/\S+/g,' ').replace(/[#*_`>|]+/g,' ');
+ let lines=txt.split('\n').map(x=>x.replace(/^\s*[-•·*#]+\s*/,'').replace(/\s+/g,' ').trim()).filter(Boolean);
+ let out=[],seen=new Set();
+ const noise=/^(url source|final url|share$|image\s*\d*|https?:|www\.|facebook|log in|login|sign up|privacy|terms|cookies|help|see more|view more|photos|videos|posts|followers|following|تسجيل الدخول|إنشاء حساب|مساعدة|الخصوصية|الشروط|وقت النشر غير متاح)/i;
+ const time=/((?:\b\d+\s*(?:m|min|h|hr|d|w)\b)|منذ\s*\d+|قبل\s*\d+|اليوم|أمس|today|yesterday|\d{1,2}:\d{2}|\d{4}[-/]\d{1,2}[-/]\d{1,2})/i;
+ for(let i=0;i<lines.length;i++){
+  let line=lines[i];if(line.length<45||line.length>1500||noise.test(line)||/^[\[\](){}0-9\s./:_-]+$/.test(line))continue;
+  if(/(mbasic\.facebook\.com|facebook\.com\/login|QRCodeLogin|URL Source|Final URL)/i.test(line))continue;
+  let key=line.toLowerCase();if(seen.has(key))continue;seen.add(key);
+  let nearby=lines.slice(Math.max(0,i-3),Math.min(lines.length,i+4)).join(' '),hasTime=time.test(nearby);
+  // Do not claim the selected time window unless an actual timestamp is visible.
+  out.push({account:accountName(url),url,text:line,timeHint:hasTime?'ظهر مؤشر زمني قرب النص؛ يلزم التحقق من تاريخ المنشور':'لم يظهر وقت نشر موثوق',verified:false});
+  if(out.length>=10)break;
+ }
+ return out;
+}
+async function fetchOne(original){
+ let u=await resolveShare(cleanUrl(original));let access=false,errors=[];
+ let candidates=[u];if(/facebook\.com/i.test(u)){let path=u.replace(/^https?:\/\/(www\.|m\.|mbasic\.)?facebook\.com\//i,'');candidates.push('https://mbasic.facebook.com/'+path,'https://m.facebook.com/'+path)}
+ for(let page of [...new Set(candidates)]){
+  try{let r=await timedFetch(proxyUrl(page));if(isAccessPage(r.text)){access=true;continue}let p=parsePosts(r.text,u,+$('hours').value);if(p.length)return {posts:p,resolved:u,blocked:false}}
+  catch(e){errors.push(e.name==='AbortError'?'انتهت مهلة الاتصال':e.message)}
+ }
+ return {posts:[],resolved:u,blocked:access,errors};
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){if(!collected.length){$('results').innerHTML='<div class="empty">لم يتم العثور على نصوص منشورات عامة موثوقة. قد يتطلب الحساب تسجيل الدخول، أو يكون الرابط خاصاً، أو لم يتمكن البروكسي من الوصول. لم تُنشأ نتائج وهمية.</div>';return}let groups={};collected.forEach(p=>(groups[p.account]??=[]).push(p));let html='';Object.keys(groups).forEach(name=>{html+=`<h2>${esc(name)}</h2>`;groups[name].forEach(p=>{html+=`<article class="post"><div class="posthead"><b>${esc(p.account)}</b><span>${esc(p.timeHint)}</span></div><p>${esc(p.text)}</p><div class="muted">${esc(p.url)}</div><div class="muted">تنبيه: هذا نص مستخرج وليس لقطة شاشة أصلية.</div></article>`})});$('results').innerHTML=html}
+$('save').onclick=()=>{localStorage.setItem('archive_urls',$('urls').value);setStatus('تم حفظ الروابط على الجهاز.')};
+$('clear').onclick=()=>{$('urls').value='';localStorage.removeItem('archive_urls')};
+$('saveNotes').onclick=()=>{localStorage.setItem('archive_notes',$('notes').value);setStatus('تم حفظ الملاحظات على الجهاز.')};
+$('fetch').onclick=()=>{let urls=getUrls();if(!urls.length){setStatus('أدخل رابطاً صحيحاً واحداً على الأقل.');return}collected=[];$('results').innerHTML='';if(window.ArchiveAndroid&&ArchiveAndroid.startCollection){ArchiveAndroid.startCollection(JSON.stringify(urls),String($('hours').value));}else{setStatus('هذه الميزة تعمل داخل تطبيق Android المبني من المشروع، وليس في المتصفح العادي.')}};
+$('txt').onclick=()=>{let body='أرشيف المنشورات\nملاحظة: النصوص التالية مستخرجة من صفحات عامة وليست لقطات شاشة أصلية.\n\n'+collected.map(p=>`الحساب: ${p.account}\n${p.timeHint}\n${p.text}\nالرابط: ${p.url}\n--------------------`).join('\n')+'\n\nملاحظات:\n'+$('notes').value;let a=document.createElement('a'),blob=new Blob([body],{type:'text/plain;charset=utf-8'});a.href=URL.createObjectURL(blob);a.download='أرشيف-المنشورات.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+$('urls').value=localStorage.getItem('archive_urls')||'';$('notes').value=localStorage.getItem('archive_notes')||'';
+</script></body></html>
+<script>
+window.archiveNativeStatus=function(message){document.getElementById('status').textContent=message;};
+window.archiveNativePost=function(account,text,imageData,timeLabel){
+ const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const box=document.getElementById('results');const empty=box.querySelector('.empty');if(empty)empty.remove();
+ const el=document.createElement('article');el.className='post';
+ el.innerHTML='<div class="posthead"><b>'+safe(account)+'</b><span>'+safe(timeLabel)+'</span></div><p>'+safe(text)+'</p>';
+ box.appendChild(el);
+};
+</script>
